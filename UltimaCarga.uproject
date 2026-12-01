@@ -1,7 +1,23 @@
 {
-  "FileVersion": 3,
-  "Category": "Games",
-  "Description": "Ultima Carga - local cooperative prototype",
-  "Modules": [{"Name":"UltimaCarga","Type":"Runtime","LoadingPhase":"Default"}],
-  "Plugins": [{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true}]
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "Games",
+	"Description": "Ultima Carga - local cooperative prototype",
+	"Modules": [
+		{
+			"Name": "UltimaCarga",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "EditorScriptingUtilities",
+			"Enabled": true
+		}
+	]
 }
