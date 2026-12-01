@@ -2,8 +2,10 @@
 
 #include "Camera/CameraActor.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/DirectionalLight.h"
+#include "Engine/PointLight.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
@@ -80,15 +82,21 @@ void ACargaGameMode::StartPlay()
         }
     }
 
-    const FVector CameraPosition(-800, -1100, 1050);
-    Camera = World->SpawnActor<ACameraActor>(CameraPosition, (-CameraPosition).Rotation());
-    for (const auto& Rotation : {FRotator(-58, 25, 0), FRotator(-45, 205, 0)})
-    {
-        auto* Light = World->SpawnActor<ADirectionalLight>(FVector::ZeroVector, Rotation);
-        auto* Component = CastChecked<UDirectionalLightComponent>(Light->GetLightComponent());
-        Component->SetMobility(EComponentMobility::Movable);
-        Component->SetIntensity(2.f);
-    }
+    const FVector CameraPosition(-650, 950, 1300);
+    const FVector CameraTarget(0, 0, 80);
+    Camera = World->SpawnActor<ACameraActor>(CameraPosition, (CameraTarget - CameraPosition).Rotation());
+
+    auto* KeyLight = World->SpawnActor<ADirectionalLight>(FVector::ZeroVector, FRotator(-60, -125, 0));
+    auto* KeyComponent = CastChecked<UDirectionalLightComponent>(KeyLight->GetLightComponent());
+    KeyComponent->SetMobility(EComponentMobility::Movable);
+    KeyComponent->SetIntensity(2.f);
+
+    auto* FillLight = World->SpawnActor<APointLight>(FVector(100, 250, 550), FRotator::ZeroRotator);
+    auto* FillComponent = CastChecked<UPointLightComponent>(FillLight->GetLightComponent());
+    FillComponent->SetMobility(EComponentMobility::Movable);
+    FillComponent->SetAttenuationRadius(1800.f);
+    FillComponent->SetIntensity(3000.f);
+    FillComponent->SetCastShadows(false);
     bReady = Maintenance && Explorer && Gate && Battery && Camera;
 }
 
@@ -141,7 +149,7 @@ void ACargaGameMode::ShowStatus() const
 {
     if (!GEngine) { return; }
     FString Goal;
-    if (!bReady) { Goal = TEXT("Importe as malhas com Tools/import_meshes.py antes de jogar."); }
+    if (!bReady) { Goal = TEXT("Falha ao carregar as malhas. Confira o Output Log do Unreal."); }
     else if (bWon) { Goal = TEXT("Os dois robos escaparam! R para reiniciar."); }
     else if (bFailed) { Goal = TEXT("A carga acabou. R para tentar novamente."); }
     else if (bDelivered) { Goal = TEXT("Saida energizada. Levem os dois robos ate a porta verde."); }

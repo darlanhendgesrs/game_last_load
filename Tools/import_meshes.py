@@ -3,8 +3,12 @@ import unreal
 
 mesh_dir = Path(__file__).resolve().parents[1] / "SourceAssets" / "Meshes"
 destination = "/Game/UltimaCarga/Meshes"
+sources = sorted(mesh_dir.glob("*.fbx"))
+if not sources:
+    raise RuntimeError(f"Nenhum FBX encontrado em {mesh_dir}")
+
 tasks = []
-for source in sorted(mesh_dir.glob("*.fbx")):
+for source in sources:
     if unreal.EditorAssetLibrary.does_asset_exist(f"{destination}/{source.stem}"):
         continue
     task = unreal.AssetImportTask()
@@ -17,9 +21,9 @@ for source in sorted(mesh_dir.glob("*.fbx")):
 
 if tasks:
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
-unreal.EditorAssetLibrary.save_directory(destination)
+    unreal.EditorAssetLibrary.save_directory(destination)
 
-missing = [f.stem for f in mesh_dir.glob("*.fbx")
+missing = [f.stem for f in sources
            if not unreal.EditorAssetLibrary.does_asset_exist(f"{destination}/{f.stem}")]
 if missing:
     raise RuntimeError(f"Falha ao importar: {', '.join(missing)}")
