@@ -91,12 +91,21 @@ void ACargaGameMode::StartPlay()
     KeyComponent->SetMobility(EComponentMobility::Movable);
     KeyComponent->SetIntensity(2.f);
 
-    auto* FillLight = World->SpawnActor<APointLight>(FVector(100, 250, 550), FRotator::ZeroRotator);
-    auto* FillComponent = CastChecked<UPointLightComponent>(FillLight->GetLightComponent());
-    FillComponent->SetMobility(EComponentMobility::Movable);
-    FillComponent->SetAttenuationRadius(1800.f);
-    FillComponent->SetIntensity(3000.f);
-    FillComponent->SetCastShadows(false);
+    const auto AddRoomLight = [World](const FVector& Position, const FColor& Color, float Intensity)
+    {
+        auto* Light = World->SpawnActor<APointLight>(Position, FRotator::ZeroRotator);
+        auto* Component = CastChecked<UPointLightComponent>(Light->GetLightComponent());
+        Component->SetMobility(EComponentMobility::Movable);
+        Component->SetAttenuationRadius(1400.f);
+        Component->SetLightColor(Color);
+        Component->SetIntensity(Intensity);
+        Component->SetCastShadows(false);
+    };
+
+    // Fill each side of the partition, with a warmer entrance and a cooler battery area.
+    AddRoomLight(FVector(-340, 210, 280), FColor(255, 226, 192), 3800.f);
+    AddRoomLight(FVector(340, 210, 280), FColor(185, 225, 255), 3800.f);
+    AddRoomLight(FVector(0, -175, 270), FColor::White, 2400.f);
     bReady = Maintenance && Explorer && Gate && Battery && Camera;
 }
 
@@ -173,6 +182,13 @@ void ACargaGameMode::Tick(float DeltaSeconds)
     if (Controller->GetViewTarget() != Camera.Get()) { Controller->SetViewTarget(Camera.Get()); }
     if (Controller->WasInputKeyJustPressed(EKeys::R)) { ResetPuzzle(); }
     if (bWon || bFailed) { return; }
+
+    if (!bCarrying && !bDelivered)
+    {
+        const float Time = GetWorld()->GetTimeSeconds();
+        Battery->SetActorLocation(BatteryStart + FVector(0, 0, 15.f + 8.f * FMath::Sin(Time * 3.f)));
+        Battery->SetActorRotation(FRotator(0, Time * 45.f, 0));
+    }
 
     const float StepTime = FMath::Min(DeltaSeconds, .05f);
     const bool bHolding = !bDelivered && Controller->IsInputKeyDown(EKeys::E) &&
